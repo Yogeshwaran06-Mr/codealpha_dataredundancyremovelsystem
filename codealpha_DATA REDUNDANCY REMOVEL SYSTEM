@@ -1,0 +1,132 @@
+import csv
+import os
+
+DATABASE = "database.csv"
+
+# Create database if not exists
+if not os.path.exists(DATABASE):
+    with open(DATABASE, 'w', newline='') as file:
+        writer = csv.writer(file)
+        writer.writerow(["ID", "Name", "Email"])
+
+
+def validate_data(user_id, name, email):
+    if not user_id.strip():
+        return False
+
+    if not name.strip():
+        return False
+
+    if "@" not in email or "." not in email:
+        return False
+
+    return True
+
+
+def is_duplicate(user_id, email):
+    with open(DATABASE, 'r') as file:
+        reader = csv.DictReader(file)
+
+        for row in reader:
+            if row["ID"] == user_id:
+                return True
+
+            if row["Email"].lower() == email.lower():
+                return True
+
+    return False
+
+
+def add_record():
+    user_id = input("Enter ID: ")
+    name = input("Enter Name: ")
+    email = input("Enter Email: ")
+
+    if not validate_data(user_id, name, email):
+        print("\n❌ Invalid Data (False Positive)")
+        return
+
+    if is_duplicate(user_id, email):
+        print("\n❌ Duplicate Data Found")
+        return
+
+    with open(DATABASE, 'a', newline='') as file:
+        writer = csv.writer(file)
+        writer.writerow([user_id, name, email])
+
+    print("\n✅ Unique Record Added Successfully")
+
+
+def view_records():
+    print("\n===== DATABASE RECORDS =====")
+
+    with open(DATABASE, 'r') as file:
+        reader = csv.reader(file)
+
+        for row in reader:
+            print(row)
+
+
+def delete_record():
+    delete_id = input("Enter ID to Delete: ")
+
+    rows = []
+
+    with open(DATABASE, 'r') as file:
+        reader = csv.DictReader(file)
+
+        for row in reader:
+            if row["ID"] != delete_id:
+                rows.append(row)
+
+    with open(DATABASE, 'w', newline='') as file:
+        fieldnames = ["ID", "Name", "Email"]
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+
+        writer.writeheader()
+        writer.writerows(rows)
+
+    print("🗑 Record Deleted Successfully")
+
+
+def total_records():
+    with open(DATABASE, 'r') as file:
+        reader = csv.reader(file)
+        count = sum(1 for row in reader) - 1
+
+    print(f"\n📊 Total Records: {count}")
+
+
+while True:
+
+    print("\n" + "=" * 40)
+    print(" DATA REDUNDANCY REMOVAL SYSTEM ")
+    print("=" * 40)
+    print("1. Add Record")
+    print("2. View Records")
+    print("3. Delete Record")
+    print("4. Total Records")
+    print("5. Exit")
+    print("=" * 40)
+
+    choice = input("Enter Choice: ")
+
+    if choice == "1":
+        add_record()
+
+    elif choice == "2":
+        view_records()
+
+    elif choice == "3":
+        delete_record()
+
+    elif choice == "4":
+        total_records()
+
+    elif choice == "5":
+        print("\n👋 Thank You for Using Data Redundancy Removal System")
+        print("Exiting Program...")
+        break
+
+    else:
+        print("\n⚠ Invalid Choice! Please Try Again.")
